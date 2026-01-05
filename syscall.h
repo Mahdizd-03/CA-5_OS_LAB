@@ -20,3 +20,7 @@
 #define SYS_link   19
 #define SYS_mkdir  20
 #define SYS_close  21
+#define SYS_getpageptr 22
+#define SYS_writepage 23
+#define SYS_readpage 24
+#define SYS_pti_stats 25

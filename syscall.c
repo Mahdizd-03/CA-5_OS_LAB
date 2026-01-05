@@ -103,6 +103,10 @@ extern int sys_unlink(void);
 extern int sys_wait(void);
 extern int sys_write(void);
 extern int sys_uptime(void);
+extern int sys_getpageptr(void);
+extern int sys_writepage(void);
+extern int sys_readpage(void);
+extern int sys_pti_stats(void);
 
 static int (*syscalls[])(void) = {
 [SYS_fork]    sys_fork,
@@ -126,6 +130,11 @@ static int (*syscalls[])(void) = {
 [SYS_link]    sys_link,
 [SYS_mkdir]   sys_mkdir,
 [SYS_close]   sys_close,
+[SYS_getpageptr]  sys_getpageptr,
+[SYS_writepage]   sys_writepage,
+[SYS_readpage]    sys_readpage,
+[SYS_pti_stats]   sys_pti_stats,
+
 };
 
 void

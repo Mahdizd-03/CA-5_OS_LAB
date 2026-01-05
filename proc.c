@@ -230,7 +230,8 @@ exit(void)
   struct proc *curproc = myproc();
   struct proc *p;
   int fd;
-
+  pti_cleanup_pid(myproc()->pid); // clean-up PTI pages hereeeeeeeeeeeeeeeeeee
+  
   if(curproc == initproc)
     panic("init exiting");
 

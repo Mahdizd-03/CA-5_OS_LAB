@@ -6,6 +6,7 @@
 #include "memlayout.h"
 #include "mmu.h"
 #include "proc.h"
+#include "pagetable_info.h"
 
 int
 sys_fork(void)
@@ -89,3 +90,69 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+int
+sys_getpageptr(void)
+{
+  int p;
+  if (argint(0, &p) < 0)
+    return -1;
+
+  return p * PGSIZE; // index
+}
+
+int
+sys_writepage(void)
+{
+  char *addr;
+  int val;
+
+  if (argptr(0, &addr, sizeof(*addr)) < 0)
+    return -1;
+  if (argint(1, &val) < 0)
+    return -1;
+
+  uint vpn = (uint)addr / PGSIZE;
+
+  pti_record_access(myproc()->pid, vpn);
+
+  *addr = val;
+  return 0;
+}
+
+
+int
+sys_readpage(void)
+{
+  int p;
+  if (argint(0, &p) < 0)
+    return -1;
+
+  uint vpn = (uint)p;
+  pti_record_access(myproc()->pid, vpn);
+
+  char *addr = (char *)(p * PGSIZE);
+  return *addr;
+}
+
+int
+sys_pti_stats(void)
+{
+  acquire(&pti.lock);
+
+  uint hits = pti.hit_count;
+  uint total = pti.total_access;
+
+  release(&pti.lock);
+
+  uint ratio = (total == 0) ? 0 : (hits * 100) / total;
+
+  cprintf("PTI stats:\n");
+  cprintf("  total access: %d\n", total);
+  cprintf("  hit count:    %d\n", hits);
+  cprintf("  hit ratio:    %d%%\n", ratio);
+
+  return 0;
+}
+
+

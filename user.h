@@ -23,6 +23,10 @@ int getpid(void);
 char* sbrk(int);
 int sleep(int);
 int uptime(void);
+int getpageptr(int);
+int writepage(int, int);
+int readpage(int);
+int pti_stats(void);
 
 // ulib.c
 int stat(const char*, struct stat*);

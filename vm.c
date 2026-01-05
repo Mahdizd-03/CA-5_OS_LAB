@@ -6,6 +6,7 @@
 #include "mmu.h"
 #include "proc.h"
 #include "elf.h"
+#include "pagetable_info.h"
 
 extern char data[];  // defined by kernel.ld
 pde_t *kpgdir;  // for use in scheduler()
@@ -244,6 +245,26 @@ allocuvm(pde_t *pgdir, uint oldsz, uint newsz)
       kfree(mem);
       return 0;
     }
+    // page tracking here
+    acquire(&pti.lock);
+
+    int idx = pti_find_free();
+    if (idx < 0) {
+      idx = pti_select_victim();
+      pti.pages[idx].valid = 0; // logical eviction
+  }
+
+  pti.pages[idx].pa = V2P(mem);
+  pti.pages[idx].vpn = a / PGSIZE;
+  pti.pages[idx].pid = myproc()->pid;
+  pti.pages[idx].valid = 1;
+
+  pti.pages[idx].load_time = ticks;
+  pti.pages[idx].last_used = ticks;
+  pti.pages[idx].use_count = 1;
+  pti.pages[idx].ref_bit = 1;
+
+  release(&pti.lock); // ends here
   }
   return newsz;
 }
